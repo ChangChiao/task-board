@@ -29,7 +29,6 @@ const CreateTask: NextPage = () => {
     if (res.status === 'success') {
       setTaskList(res.data as Task.TaskWithApplicant[]);
     }
-    console.log('res', res);
   }, []);
   useEffect(() => {
     getList();
@@ -56,7 +55,6 @@ const CreateTask: NextPage = () => {
       {filterTaskList?.map((item) => (
         <CreateTaskItem setTaskId={setTaskId} key={item._id} {...item} />
       ))}
-      {/* <CreateTaskItem setTaskId={setTaskId} {...parma} /> */}
       {applicantList && (
         <ApplicantPop applicantList={applicantList} taskId={taskId} />
       )}

@@ -34,7 +34,6 @@ export const getServerSideProps: GetServerSideProps = async ({
 
 const Index = () => {
   const router = useRouter();
-  // const { mutate } = useSWRConfig();
   const queryTask = () => {
     const { query } = router;
     return getAllTask(query);
@@ -55,14 +54,8 @@ const Index = () => {
   const { showPopupName } = usePopupContext();
 
   const refreshData = async (query: string = '') => {
-    // router.replace(router.pathname + query);
     router.push(router.pathname + query, undefined, { shallow: true });
-    console.log('data', data);
-    try {
-      await mutate();
-    } catch (error) {
-      console.log();
-    }
+    await mutate();
   };
 
   const queryCardList = useCallback(

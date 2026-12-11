@@ -60,9 +60,7 @@ const CreateTaskItem = ({
       </div>
       <div className="w-3/4 pl-4 info">
         <h3 className="text-xl font-bold">{title}</h3>
-        {/* <div className="flex items-center text-secondary"> */}
         <Reward reward={reward} unit={unit} />
-        {/* </div> */}
         <p className="py-2">{description}</p>
         {status === 0 && (
           <div className="flex">

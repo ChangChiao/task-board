@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 
-// import { usePopupContext } from '../../hooks/usePopupContext';
 import SignIn from '../../SignIn';
 import SignUp from '../../SignUp';
 import Tab from '../Tab';
@@ -16,7 +15,6 @@ const SignInPop = () => {
   const popTitle = useMemo(() => {
     return tabList.find((item) => item.id === tab)?.name as string;
   }, [tab]);
-  // const { showPopupName } = usePopupContext();
   return (
     <>
       <PopupTemplate titleName={popTitle}>

@@ -49,8 +49,10 @@ const SetPassword: NextPage = () => {
   const onSubmit: SubmitHandler<FormValues> = async (data) => {
     try {
       const res = await verifyEmail({ code, ...data });
+      // cookie 跟 refresh token 一樣久（關掉瀏覽器不會登出）；access token 過期時
+      // API 回 401，axios interceptor 會清掉 cookie 並提示重新登入
       setCookie('token', res.data.tokens.access.token, {
-        expires: new Date(res.data.tokens.access.expires),
+        expires: new Date(res.data.tokens.refresh.expires),
       });
       const userRes = await getUser();
       setUser(userRes.data);

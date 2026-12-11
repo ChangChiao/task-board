@@ -12,6 +12,10 @@ import { BACKEND_URL } from '@/config';
 import { roomState } from '@/store/room';
 import { userState } from '@/store/user';
 import { getCookie } from '@/utils/cookie';
+import {
+  handleAuthExpired,
+  TOKEN_INVALID_MESSAGE,
+} from '@/utils/http/axiosConfig';
 
 import Avatar from '../atoms/Avatar';
 import ChatLoading from './ChatLoading';
@@ -25,14 +29,11 @@ const ChatRoom = ({ roomId, name, avatar, isOpen }: Chat.RoomState) => {
   const [room, setRoom] = useRecoilState(roomState);
   let timer: ReturnType<typeof setTimeout>;
   const msgEl = useRef<HTMLDivElement>(null);
-  // const socket = useRef<Socket>();
   const [user] = useRecoilState(userState);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [typingFlag, setTypingFlag] = useState<boolean>(false);
-  // const [flagHistory, setFlagHistory] = useState<boolean>(false);
   const [messageList, setMessageList] = useState<Chat.Msg[]>([]);
   const messageRef = useRef(messageList);
-  // const latestFlagHistory = useRef(flagHistory);
   const [newMsgFlag, setNewMsgFlag] = useState<boolean>(false);
   const fetchAllFlag = useRef<boolean>(false);
   const scrollRecord = useRef<number>(0);
@@ -42,10 +43,6 @@ const ChatRoom = ({ roomId, name, avatar, isOpen }: Chat.RoomState) => {
   useEffect(() => {
     latestUser.current = user;
   }, [user]);
-
-  useEffect(() => {
-    console.warn('messageList', messageList);
-  }, [messageList]);
 
   const getHistory = () => {
     if (fetchAllFlag.current) return;
@@ -111,7 +108,6 @@ const ChatRoom = ({ roomId, name, avatar, isOpen }: Chat.RoomState) => {
       () => {
         if (msgEl.current?.scrollTop === 0) {
           scrollRecord.current = msgEl.current!.scrollHeight;
-          console.log('getHistory');
           getHistory();
         }
       },
@@ -130,8 +126,6 @@ const ChatRoom = ({ roomId, name, avatar, isOpen }: Chat.RoomState) => {
   };
 
   useEffect(() => {
-    console.warn('useEffect========');
-
     const token = getCookie('token');
     if (!token) {
       toast.error('請先登入喔！');
@@ -147,17 +141,9 @@ const ChatRoom = ({ roomId, name, avatar, isOpen }: Chat.RoomState) => {
         token,
       },
     });
-    console.warn('socket', socket);
-
-    // 建立連線
-    socket!.on('connect', () => {
-      console.warn(' 建立連線');
-      // getHistory();
-    });
 
     // 接收到別人傳的訊息
     socket!.on('chatMessage', (msg) => {
-      console.warn('接收到別人傳的訊息', msg);
       messageRef.current = [...messageRef.current, msg];
       setMessageList(messageRef.current);
 
@@ -177,7 +163,6 @@ const ChatRoom = ({ roomId, name, avatar, isOpen }: Chat.RoomState) => {
     // 接收歷史訊息
     socket!.on('history', (msgList) => {
       setIsLoading(false);
-      console.warn('接收到歷史訊息', msgList);
       messageRef.current = [...msgList, ...messageRef.current];
       setMessageList(messageRef.current);
       if (msgList.length < 30) {
@@ -186,10 +171,7 @@ const ChatRoom = ({ roomId, name, avatar, isOpen }: Chat.RoomState) => {
       if (!latestFlagHistory.current) {
         scrollBottom();
         latestFlagHistory.current = true;
-        console.log('toptoptoptop');
       } else {
-        console.log('scrollToCorrect');
-
         scrollToCorrect();
       }
       // 滾輪調整
@@ -199,6 +181,11 @@ const ChatRoom = ({ roomId, name, avatar, isOpen }: Chat.RoomState) => {
     });
 
     // 接收錯誤
+    // 握手被拒（後端 auth middleware 回「請重新登入」）= token 過期
+    socket!.on('connect_error', (error) => {
+      if (error.message === TOKEN_INVALID_MESSAGE) handleAuthExpired(token);
+    });
+
     socket!.on('error', (error) => {
       toast.error(error);
       router.push('/');

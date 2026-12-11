@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useState } from 'react';
 
 type PopupType = {
   showPopupName: string;
@@ -13,9 +13,6 @@ export const PopupContextProvider = ({
   children: React.ReactNode;
 }) => {
   const [showPopupName, setPopup] = useState<string>('');
-  useEffect(() => {
-    console.log('showPopupName', showPopupName);
-  }, [showPopupName]);
   return (
     <Context.Provider value={{ showPopupName, setPopup }}>
       {children}

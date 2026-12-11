@@ -5,7 +5,6 @@ export const BACKEND_URL =
 export const BASE_URL =
   process.env.NODE_ENV === 'development' ? `${DEV_URL}/v1` : `${PRD_URL}/v1`;
 export const PAY_URL = 'https://ccore.spgateway.com/MPG/mpg_gateway';
-// export const BASE_URL = "http://localhost:3008/v1";
 export const MENU = [
   { id: 'create', text: '我發的任務', link: '/createTask' },
   { id: 'accept', text: '我接的任務', link: '/acceptedTask' },

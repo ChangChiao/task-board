@@ -72,12 +72,10 @@ const TaskAddPop = ({ getList }: TaskAddPopProps) => {
   };
 
   const handleCityChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
-    console.log('event.target.value', event.target.value);
     setCity(event.target.value);
   };
 
   const handleUnitChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
-    console.log('event.target.value', event.target.value);
     setUnit(event.target.value);
   };
   return (

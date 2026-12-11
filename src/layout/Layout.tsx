@@ -1,12 +1,12 @@
-import React, { useEffect, useCallback } from 'react';
+import React, { useEffect, useCallback, useState } from 'react';
 
-import { AxiosError } from 'axios';
+import { getCookie } from 'cookies-next';
 import { useRouter } from 'next/router';
+import { toast } from 'react-toastify';
 import { useRecoilState } from 'recoil';
 
 import Loading from '@/components/atoms/Loading';
 import SignInPop from '@/components/atoms/popup/SignInPop';
-// import TaskAddPop from '@/components/atoms/popup/TaskAddPop';
 import VipPopup from '@/components/atoms/popup/VipPopup';
 import ChatContainer from '@/components/chat/ChatContainer';
 import Footer from '@/components/Footer';
@@ -15,20 +15,21 @@ import Menu from '@/components/Menu';
 import { useLoadingContext } from '@/hooks/useLoadingContext';
 import { useMenuContext } from '@/hooks/useMenuContext';
 import { usePopupContext } from '@/hooks/usePopupContext';
+import { roomState } from '@/store/room';
 import { userState } from '@/store/user';
+import { AUTH_EXPIRED_EVENT } from '@/utils/http/axiosConfig';
 import { getUser } from '@/utils/http/user';
 
 // 不用登入也能看的頁面
 const PUBLIC_PATHS = ['/', '/setPassword', '/404'];
 
 const Layout = ({ children }: { children: React.ReactNode }) => {
-  // const [isShowMenu, setShowMenu] = useState<boolean>(false);
   const { showPopupName } = usePopupContext();
   const { isShowLoading } = useLoadingContext();
-  const { isShowMenu } = useMenuContext();
+  const { isShowMenu, setShowMenu } = useMenuContext();
+  const [, setRoom] = useRecoilState(roomState);
   const router = useRouter();
   const [, setUser] = useRecoilState(userState);
-  // const router = useRouter();
   useEffect(() => {
     if (isShowMenu) {
       document.body.style.overflow = 'hidden';
@@ -36,30 +37,47 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
       document.body.style.overflow = 'auto';
     }
   }, [isShowMenu]);
+  // 每次換頁都檢查：沒登入不能停在需要登入的頁面（含登出後按上一頁）。
+  // 檢查過的頁面才 render，避免頁面先打 API、閃一下才被導走
+  const isPublic = PUBLIC_PATHS.includes(router.pathname);
+  const [checkedPath, setCheckedPath] = useState<string>('');
+  useEffect(() => {
+    if (!getCookie('token') && !PUBLIC_PATHS.includes(router.pathname)) {
+      router.replace('/');
+      return;
+    }
+    setCheckedPath(router.pathname);
+  }, [router.pathname]);
+
   const queryUser = useCallback(async () => {
+    // 沒有 token 就是沒登入：不用打 API（否則每個訪客都會看到「請重新登入」）
+    if (!getCookie('token')) return;
     try {
-      console.log('router', router);
       const result = await getUser();
       const { status, data } = result;
       if (status === 'success') {
         setUser(data);
       }
     } catch (error) {
-      const err = error as AxiosError;
-      // 未登入時把需要登入的頁面導回首頁；公開頁面不導
-      if (
-        err?.response?.status === 401 &&
-        !PUBLIC_PATHS.includes(router.pathname)
-      ) {
-        console.log('gogog');
-        router.push('/');
-      }
+      // 401（登入過期）由下面的 AUTH_EXPIRED_EVENT 處理
     }
   }, [setUser]);
 
+  // 登入過期（axios 已清掉 token）：清使用者、提示一次、需要登入的頁面導回首頁
+  useEffect(() => {
+    const onExpired = () => {
+      setUser({});
+      setRoom([]);
+      setShowMenu(false);
+      toast.error('請重新登入', { toastId: AUTH_EXPIRED_EVENT });
+      if (!PUBLIC_PATHS.includes(router.pathname)) router.replace('/');
+    };
+    window.addEventListener(AUTH_EXPIRED_EVENT, onExpired);
+    return () => window.removeEventListener(AUTH_EXPIRED_EVENT, onExpired);
+  }, [router.pathname]);
+
   useEffect(() => {
     queryUser();
-    console.log('router.asPath', router.asPath);
   }, [queryUser]);
 
   const renderComp = () => {
@@ -76,7 +94,9 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
     <div className="h-screen">
       <Header />
       {isShowMenu && <Menu />}
-      <main className="min-h-[calc(100%-150px)] mt-20 md:mt-0">{children}</main>
+      <main className="min-h-[calc(100%-150px)] mt-20 md:mt-0">
+        {isPublic || checkedPath === router.pathname ? children : <Loading />}
+      </main>
       <Footer />
       {renderComp()}
       <ChatContainer />

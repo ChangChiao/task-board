@@ -11,30 +11,8 @@ const CardWall = ({
 }: {
   data: Task.TaskAPIResponse<Task.TaskDetail> | undefined;
 }) => {
-  // const queryTask = () => {
-  //   const { query } = router;
-  //   return getAllTask(query);
-  // };
-
-  // const { data: favorite } =
-
-  // const list = useMemo(() => {
-  //   return router.pathname === '/' ? taskList : favorite;
-  // }, []);
-  //   router.pathname === '/'
-  //     ? [
-  //         '/task/all',
-  //         router.query.sortBy,
-  //         router.query.sortOrder,
-  //         router.query.city,
-  //         router.query.keyword,
-  //       ]
-  //     : '/task/favorite',
-  //   router.pathname === '/' ? queryTask : getUserFavorite
-  // );
   const cardWallRef = useRef() as RefObject<HTMLDivElement>;
   const [detail, setDetail] = useState<Task.TaskDetail | undefined>(undefined);
-  // const [cardList, setCardList] = useState<Task.TaskDetail[]>([]);
   const { showPopupName } = usePopupContext();
 
   const handleScroll = () => {

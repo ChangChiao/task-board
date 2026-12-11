@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
 
 import clsx from 'clsx';
-import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
@@ -16,11 +15,8 @@ import Avatar from './atoms/Avatar';
 
 const Header = () => {
   const { isShowMenu, setShowMenu } = useMenuContext();
-  const { data: session } = useSession();
   const { signIn, signOut, handleClickMenu, toSetPage } = useSign();
-  console.log('session', session);
   const [user] = useRecoilState(userState);
-  // const isShowMenu = useRef(false);
   const router = useRouter();
   const menuList = useMemo(() => {
     if (user.isVip) {

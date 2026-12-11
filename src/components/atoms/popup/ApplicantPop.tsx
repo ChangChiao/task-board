@@ -25,23 +25,6 @@ const ApplicantPop = ({ applicantList, taskId }: ApplicantProps) => {
     }
   };
 
-  // const sendMessage = async (id: string) => {
-  //   if (pending) return;
-  //   const sendData = {
-  //     receiver: id,
-  //   };
-  //   try {
-  //     setPending(true);
-  //     const res = await getRoomId(sendData);
-  //     const { roomId, name, avatar } = res.data;
-  //     handleRoom({ roomId, name, avatar });
-  //   } catch (error) {
-  //     console.log('error', error);
-  //   } finally {
-  //     setPending(false);
-  //   }
-  // };
-
   return (
     <>
       {showPopupName === 'applicant' && (

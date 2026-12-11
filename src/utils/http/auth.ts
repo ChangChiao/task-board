@@ -28,7 +28,10 @@ interface EmailParam {
 interface AuthResponse extends Api.ApiResponse {
   data: {
     user: User.UserInfo;
-    tokens: { access: { token: string; expires: string } };
+    tokens: {
+      access: { token: string; expires: string };
+      refresh: { token: string; expires: string };
+    };
   };
 }
 

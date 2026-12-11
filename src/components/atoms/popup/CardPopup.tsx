@@ -46,7 +46,6 @@ const CardPopup = ({
 
   const isFavorite = useMemo(() => {
     const idList = user.collect && user.collect.map((item) => item._id);
-    console.log('idList', idList);
 
     return idList && idList.includes(_id);
   }, [user, _id]);

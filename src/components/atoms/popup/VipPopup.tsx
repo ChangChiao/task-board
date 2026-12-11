@@ -6,16 +6,13 @@ import PopupTemplate from './PopupTemplate';
 
 const VipPopup = () => {
   const { showPopupName, setPopup } = usePopupContext();
-  // const router = useRouter();
   const closePopup = () => {
     setPopup('');
   };
   const handleOrder = async () => {
     closePopup();
     const res = await createOrder();
-    console.log('res.data.url', res.data.url);
     window.location.replace(res.data.url);
-    // router.push(`/checkOrder`);
   };
   return (
     <>
