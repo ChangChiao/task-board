@@ -43,7 +43,12 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
       }
     } catch (error) {
       const err = error as AxiosError;
-      if (err?.response?.status === 401 && router.asPath !== '/') {
+      // 未登入時導回首頁；設定密碼頁本來就還沒登入，不能導走
+      if (
+        err?.response?.status === 401 &&
+        router.asPath !== '/' &&
+        router.pathname !== '/setPassword'
+      ) {
         console.log('gogog');
         router.push('/');
       }

@@ -9,12 +9,12 @@ interface SignInParam {
 
 interface SignUpParam {
   email: string;
-  password: string;
 }
 
-interface SignUpParam {
-  email: string;
+interface VerifyEmailParam {
+  code: string;
   password: string;
+  confirmPassword: string;
 }
 
 interface PasswordParam {
@@ -36,7 +36,14 @@ export const signIn = async (param: SignInParam) =>
   service.post<SignInParam, AuthResponse>(`${AUTH_PATH}/login`, param);
 
 export const signUp = async (param: SignUpParam) =>
-  service.post(`${AUTH_PATH}/register`, param);
+  service.post<SignUpParam, Api.ApiResponse>(`${AUTH_PATH}/register`, param);
+
+// 驗證信連結進來設定密碼，成功後直接登入
+export const verifyEmail = async (param: VerifyEmailParam) =>
+  service.post<VerifyEmailParam, AuthResponse>(
+    `${AUTH_PATH}/verify-email`,
+    param
+  );
 
 export const signOut = async () => service.post(`${AUTH_PATH}/logout`);
 
@@ -48,6 +55,3 @@ export const resetPassword = async (param: PasswordParam) =>
 
 export const sendEmailVerify = async (param: EmailParam) =>
   service.post(`${AUTH_PATH}/send-verification-email`, param);
-
-// export const verifyEmail = async (param: LoginParam) =>
-//   service.post(`${AUTH_PATH}/verify-email`, param);
