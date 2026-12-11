@@ -17,8 +17,10 @@ interface VerifyEmailParam {
   confirmPassword: string;
 }
 
-interface PasswordParam {
+interface ResetPasswordParam {
+  token: string;
   password: string;
+  confirmPassword: string;
 }
 
 interface EmailParam {
@@ -51,10 +53,17 @@ export const verifyEmail = async (param: VerifyEmailParam) =>
 export const signOut = async () => service.post(`${AUTH_PATH}/logout`);
 
 export const forgotPassword = async (param: EmailParam) =>
-  service.post(`${AUTH_PATH}/forgot-password`, param);
+  service.post<EmailParam, Api.ApiResponse>(
+    `${AUTH_PATH}/forgot-password`,
+    param
+  );
 
-export const resetPassword = async (param: PasswordParam) =>
-  service.post(`${AUTH_PATH}/reset-password`, param);
+// 重設密碼信連結進來設定新密碼，成功後直接登入
+export const resetPassword = async (param: ResetPasswordParam) =>
+  service.post<ResetPasswordParam, AuthResponse>(
+    `${AUTH_PATH}/reset-password`,
+    param
+  );
 
 export const sendEmailVerify = async (param: EmailParam) =>
   service.post(`${AUTH_PATH}/send-verification-email`, param);

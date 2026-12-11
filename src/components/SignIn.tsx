@@ -31,7 +31,7 @@ const validationSchema = Yup.object().shape({
     .max(16, '密碼不可超過16個字元'),
 });
 
-const SignIn = () => {
+const SignIn = ({ onForgot }: { onForgot: () => void }) => {
   const [, setUser] = useRecoilState(userState);
   const { setPopup } = usePopupContext();
 
@@ -85,6 +85,13 @@ const SignIn = () => {
           </span>
         )}
         <div className="flex items-center justify-end text-slate-500">
+          <button
+            type="button"
+            className="mr-auto underline"
+            onClick={onForgot}
+          >
+            忘記密碼？
+          </button>
           <label className="mr-1" htmlFor="remember">
             記住我
           </label>

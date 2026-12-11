@@ -12,7 +12,7 @@ import { useRecoilState } from 'recoil';
 import * as Yup from 'yup';
 
 import { userState } from '@/store/user';
-import { verifyEmail } from '@/utils/http/auth';
+import { resetPassword, verifyEmail } from '@/utils/http/auth';
 import { getUser } from '@/utils/http/user';
 
 type FormValues = {
@@ -32,12 +32,30 @@ const validationSchema = Yup.object().shape({
     .oneOf([Yup.ref('password'), null], '密碼不一致'),
 });
 
-// 驗證信連結：/setPassword?code=...，設定密碼後完成註冊並直接登入
+// 兩種信件連結共用這頁，設定好密碼後直接登入：
+// 註冊驗證信 /setPassword?code=...；重設密碼信 /setPassword?token=...
+const TEXT = {
+  verify: {
+    title: '設定密碼完成註冊',
+    submit: '完成註冊',
+    invalid: '驗證連結無效或已過期，請重新註冊以取得新的驗證信。',
+  },
+  reset: {
+    title: '重設密碼',
+    submit: '重設密碼',
+    invalid: '重設連結無效或已過期，請重新申請忘記密碼。',
+  },
+};
+const INVALID_MESSAGES = ['驗證連結無效', '重設連結無效或已過期'];
+
 const SetPassword: NextPage = () => {
   const router = useRouter();
   const [, setUser] = useRecoilState(userState);
   const [linkInvalid, setLinkInvalid] = useState<boolean>(false);
   const code = typeof router.query.code === 'string' ? router.query.code : '';
+  const token =
+    typeof router.query.token === 'string' ? router.query.token : '';
+  const text = token ? TEXT.reset : TEXT.verify;
   const {
     register,
     handleSubmit,
@@ -48,7 +66,9 @@ const SetPassword: NextPage = () => {
 
   const onSubmit: SubmitHandler<FormValues> = async (data) => {
     try {
-      const res = await verifyEmail({ code, ...data });
+      const res = token
+        ? await resetPassword({ token, ...data })
+        : await verifyEmail({ code, ...data });
       // cookie 跟 refresh token 一樣久（關掉瀏覽器不會登出）；access token 過期時
       // API 回 401，axios interceptor 會清掉 cookie 並提示重新登入
       setCookie('token', res.data.tokens.access.token, {
@@ -59,19 +79,15 @@ const SetPassword: NextPage = () => {
       toast(res.message);
       router.replace('/');
     } catch (error) {
-      // 錯誤訊息已由 axios interceptor toast；連結過期或無效就改顯示重新註冊的說明
+      // 錯誤訊息已由 axios interceptor toast；連結過期或無效就改顯示連結無效的說明
       const message = (error as AxiosError<{ message?: string }>).response?.data
         ?.message;
-      if (message === '驗證連結無效') setLinkInvalid(true);
+      if (message && INVALID_MESSAGES.includes(message)) setLinkInvalid(true);
     }
   };
 
-  if ((router.isReady && !code) || linkInvalid) {
-    return (
-      <div className="py-20 text-center text-white">
-        驗證連結無效或已過期，請重新註冊以取得新的驗證信。
-      </div>
-    );
+  if ((router.isReady && !code && !token) || linkInvalid) {
+    return <div className="py-20 text-center text-white">{text.invalid}</div>;
   }
 
   return (
@@ -80,10 +96,10 @@ const SetPassword: NextPage = () => {
       onSubmit={handleSubmit(onSubmit)}
     >
       <Head>
-        {/* 網址帶有可設定密碼的 code，不要經 Referer 外流 */}
+        {/* 網址帶有可設定密碼的 code／token，不要經 Referer 外流 */}
         <meta name="referrer" content="no-referrer" />
       </Head>
-      <h2 className="pb-6 text-xl font-bold text-center">設定密碼完成註冊</h2>
+      <h2 className="pb-6 text-xl font-bold text-center">{text.title}</h2>
       <label className="py-2" htmlFor="password">
         密碼
       </label>
@@ -112,7 +128,7 @@ const SetPassword: NextPage = () => {
       )}
       <input
         className="mt-4 btn"
-        value="完成註冊"
+        value={text.submit}
         type="submit"
         disabled={isSubmitting}
       />
