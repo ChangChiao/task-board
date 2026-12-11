@@ -1,14 +1,19 @@
 import { useEffect } from 'react';
 
 import { yupResolver } from '@hookform/resolvers/yup';
+import { setCookie } from 'cookies-next';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { FcGoogle } from 'react-icons/fc';
 import { GrFacebook } from 'react-icons/gr';
+import { toast } from 'react-toastify';
 import { useRecoilState } from 'recoil';
 import * as Yup from 'yup';
 
 import { BASE_URL } from '@/config';
+import { usePopupContext } from '@/hooks/usePopupContext';
 import { userState } from '@/store/user';
+import { signIn } from '@/utils/http/auth';
+import { getUser } from '@/utils/http/user';
 
 const oauthGoogle = `${BASE_URL}/auth/google`;
 const oauthFB = `${BASE_URL}/auth/facebook`;
@@ -27,21 +32,32 @@ const validationSchema = Yup.object().shape({
 });
 
 const SignIn = () => {
-  const [user, setUser] = useRecoilState(userState);
-  console.log('user', user);
+  const [, setUser] = useRecoilState(userState);
+  const { setPopup } = usePopupContext();
 
   const {
     register,
     handleSubmit,
     reset,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: yupResolver(validationSchema),
   });
-  const onSubmit: SubmitHandler<FormValues> = (data) => {
-    console.log(data);
+  const onSubmit: SubmitHandler<FormValues> = async (data) => {
     if (data.remember) {
       localStorage.setItem('email', data.email);
+    }
+    try {
+      const res = await signIn({ email: data.email, password: data.password });
+      setCookie('token', res.data.tokens.access.token, {
+        expires: new Date(res.data.tokens.access.expires),
+      });
+      const userRes = await getUser();
+      setUser(userRes.data);
+      toast(res.message);
+      setPopup('');
+    } catch {
+      // 錯誤訊息已由 axios interceptor toast
     }
   };
   useEffect(() => {
@@ -72,7 +88,12 @@ const SignIn = () => {
           </label>
           <input id="remember" type="checkbox" {...register('remember')} />
         </div>
-        <input className="mt-2 btn" value="送出" type="submit" />
+        <input
+          className="mt-2 btn"
+          value="送出"
+          type="submit"
+          disabled={isSubmitting}
+        />
       </form>
       <div className="flex flex-col items-center justify-center pt-36">
         <button className="pt-2">

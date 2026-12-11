@@ -25,8 +25,15 @@ interface EmailParam {
   email: string;
 }
 
+interface AuthResponse extends Api.ApiResponse {
+  data: {
+    user: User.UserInfo;
+    tokens: { access: { token: string; expires: string } };
+  };
+}
+
 export const signIn = async (param: SignInParam) =>
-  service.post(`${AUTH_PATH}/login`, param);
+  service.post<SignInParam, AuthResponse>(`${AUTH_PATH}/login`, param);
 
 export const signUp = async (param: SignUpParam) =>
   service.post(`${AUTH_PATH}/register`, param);
