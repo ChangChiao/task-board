@@ -1,4 +1,3 @@
-import { SessionProvider } from 'next-auth/react';
 import { AppProps } from 'next/app';
 import Head from 'next/head';
 import { Router } from 'next/router';
@@ -21,30 +20,27 @@ Router.events.on('routeChangeStart', () => NProgress.start());
 Router.events.on('routeChangeComplete', () => NProgress.done());
 Router.events.on('routeChangeError', () => NProgress.done());
 
-// @ts-ignore
-const MyApp = ({ Component, pageProps, session }: AppProps) => (
-  <SessionProvider session={session}>
-    <RecoilRoot>
-      <LoadingContextProvider>
-        <PopupContextProvider>
-          <MenuContextProvider>
-            <Layout>
-              <Head>
-                <Meta
-                  title={'任務派發'}
-                  description={
-                    '想找人幫忙? 想賺點外快? 所有臨時任務都可以在這裡找到!'
-                  }
-                />
-              </Head>
-              <Component {...pageProps} />
-              <ToastContainer />
-            </Layout>
-          </MenuContextProvider>
-        </PopupContextProvider>
-      </LoadingContextProvider>
-    </RecoilRoot>
-  </SessionProvider>
+const MyApp = ({ Component, pageProps }: AppProps) => (
+  <RecoilRoot>
+    <LoadingContextProvider>
+      <PopupContextProvider>
+        <MenuContextProvider>
+          <Layout>
+            <Head>
+              <Meta
+                title={'任務派發'}
+                description={
+                  '想找人幫忙? 想賺點外快? 所有臨時任務都可以在這裡找到!'
+                }
+              />
+            </Head>
+            <Component {...pageProps} />
+            <ToastContainer />
+          </Layout>
+        </MenuContextProvider>
+      </PopupContextProvider>
+    </LoadingContextProvider>
+  </RecoilRoot>
 );
 
 export default MyApp;
