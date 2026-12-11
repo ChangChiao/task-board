@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { yupResolver } from '@hookform/resolvers/yup';
+import { AxiosError } from 'axios';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import { useRecoilState } from 'recoil';
@@ -25,6 +26,12 @@ const validationSchema = Yup.object().shape({
 const UserInfoUpdate = () => {
   const [avatar, setAvatar] = useState<string>('');
   const [file, setUploadFile] = useState<File | null>(null);
+  // 換 key 讓 UploadFile 重新掛載，清掉 <input type="file"> 的值，才能再選同一張圖
+  const [uploadKey, setUploadKey] = useState<number>(0);
+  const resetUpload = () => {
+    setUploadFile(null);
+    setUploadKey((k) => k + 1);
+  };
   const [user, setUser] = useRecoilState(userState);
   const {
     register,
@@ -39,11 +46,25 @@ const UserInfoUpdate = () => {
     const formData = new FormData();
     formData.append('name', data.name);
     formData.append('contact', data.contact);
-    console.log('data.name', data.name);
-    console.log('data.contact', data.contact);
-    const res = await patchUser(formData);
+    if (file) {
+      formData.append('avatar', file);
+    }
+    let res;
+    try {
+      res = await patchUser(formData);
+    } catch (error) {
+      // 後端有回 message 時 axios interceptor 已經 toast 過
+      if (
+        !(error as AxiosError<{ message?: string }>).response?.data?.message
+      ) {
+        toast.error('更新失敗，請稍後再試');
+      }
+      setAvatar(user.avatar!);
+      resetUpload();
+      return;
+    }
     const {
-      data: { name, contact },
+      data: { name, contact, avatar: newAvatar },
       message,
       status,
     } = res;
@@ -52,7 +73,9 @@ const UserInfoUpdate = () => {
         ...user,
         name,
         contact,
+        avatar: newAvatar,
       });
+      resetUpload();
     }
     toast(message);
   };
@@ -74,7 +97,6 @@ const UserInfoUpdate = () => {
     }
   }, [file]);
 
-  useEffect(() => {}, [file]);
   return (
     <form
       className="flex flex-col w-4/5 mx-auto"
@@ -83,7 +105,7 @@ const UserInfoUpdate = () => {
       <div className="flex items-center justify-center pt-10">
         <Avatar size={80} image={avatar} />
       </div>
-      <UploadFile setUploadFile={setUploadFile} />
+      <UploadFile key={uploadKey} setUploadFile={setUploadFile} />
       <label className="py-4 text-white" htmlFor="name">
         名稱
       </label>
