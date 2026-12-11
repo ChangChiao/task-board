@@ -56,6 +56,8 @@ const CardWall = ({
     );
   }
 
+  const list = data.data ?? [];
+
   return (
     <div>
       <div
@@ -63,12 +65,12 @@ const CardWall = ({
         ref={cardWallRef}
         className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 justify-around p-10 mx-auto max-w-[1600px]"
       >
-        {data.data!.map((item: Task.TaskDetail) => (
+        {list.map((item: Task.TaskDetail) => (
           <Card key={item._id} {...item} setDetail={setDetail} />
         ))}
         {showPopupName === 'card' && detail && <CardPopup {...detail} />}
       </div>
-      {data.data!.length === 0 && (
+      {list.length === 0 && (
         <div className="text-center text-slate-300">暫無資料</div>
       )}
     </div>
