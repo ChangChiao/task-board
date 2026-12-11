@@ -64,6 +64,3 @@ export const resetPassword = async (param: ResetPasswordParam) =>
     `${AUTH_PATH}/reset-password`,
     param
   );
-
-export const sendEmailVerify = async (param: EmailParam) =>
-  service.post(`${AUTH_PATH}/send-verification-email`, param);
