@@ -18,6 +18,9 @@ import { usePopupContext } from '@/hooks/usePopupContext';
 import { userState } from '@/store/user';
 import { getUser } from '@/utils/http/user';
 
+// 不用登入也能看的頁面
+const PUBLIC_PATHS = ['/', '/setPassword', '/404'];
+
 const Layout = ({ children }: { children: React.ReactNode }) => {
   // const [isShowMenu, setShowMenu] = useState<boolean>(false);
   const { showPopupName } = usePopupContext();
@@ -43,11 +46,10 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
       }
     } catch (error) {
       const err = error as AxiosError;
-      // 未登入時導回首頁；設定密碼頁本來就還沒登入，不能導走
+      // 未登入時把需要登入的頁面導回首頁；公開頁面不導
       if (
         err?.response?.status === 401 &&
-        router.asPath !== '/' &&
-        router.pathname !== '/setPassword'
+        !PUBLIC_PATHS.includes(router.pathname)
       ) {
         console.log('gogog');
         router.push('/');
