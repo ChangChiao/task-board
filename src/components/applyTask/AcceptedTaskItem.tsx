@@ -21,6 +21,7 @@ const AcceptedTaskItem = ({
   expire,
 }: Task.TaskWithContact) => {
   const [user] = useRecoilState(userState);
+  const isPick = !!staff?._id && staff._id === user._id;
   return (
     <div className="relative overflow-hidden rounded-lg flex text-white shadow-lg min-h-[160px] p-4 mb-3 bg-slate-800">
       <span className="absolute flex items-center text-cyan-500 right-10 bottom-12">
@@ -39,10 +40,10 @@ const AcceptedTaskItem = ({
         <div className="flex items-center">
           <Avatar isVip={author?.isVip} image={author?.avatar} />
           <span className="px-2"> {author?.name} </span>
-          <div>聯絡方式：{author?.contact}</div>
+          {isPick && <div>聯絡方式：{author?.contact}</div>}
         </div>
       </div>
-      <Watermark status={status} isPick={staff?._id === user._id} />
+      <Watermark status={status} isPick={isPick} />
     </div>
   );
 };
