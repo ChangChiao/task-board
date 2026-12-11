@@ -6,6 +6,7 @@ import { toast } from 'react-toastify';
 import ListItemSkeleton from '@/components/atoms/ListItemSkeleton';
 import ApplicantPop from '@/components/atoms/popup/ApplicantPop';
 import ConfirmPop from '@/components/atoms/popup/ConfirmPop';
+import TaskAddPop from '@/components/atoms/popup/TaskAddPop';
 import Tab from '@/components/atoms/Tab';
 import CreateTaskItem from '@/components/createTask/CreateTaskItem';
 import { usePopupContext } from '@/hooks/usePopupContext';
@@ -35,9 +36,10 @@ const CreateTask: NextPage = () => {
     getList();
   }, []);
 
-  const applicantList = useMemo(() => {
-    return taskList.find((item) => item._id === taskId)?.applicant;
+  const selectedTask = useMemo(() => {
+    return taskList.find((item) => item._id === taskId);
   }, [taskList, taskId]);
+  const applicantList = selectedTask?.applicant;
 
   const filterTaskList = useMemo(() => {
     return taskList.filter((item) => item.status === tab);
@@ -60,6 +62,13 @@ const CreateTask: NextPage = () => {
         <ApplicantPop applicantList={applicantList} taskId={taskId} />
       )}
 
+      {showPopupName === 'taskEdit' && selectedTask && (
+        <TaskAddPop
+          key={selectedTask._id}
+          task={selectedTask}
+          getList={getList}
+        />
+      )}
       {showPopupName === 'confirm' && (
         <ConfirmPop
           title="刪除任務"

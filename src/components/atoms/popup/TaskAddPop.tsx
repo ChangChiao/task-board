@@ -10,7 +10,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 import { useLoadingContext } from '../../../hooks/useLoadingContext';
 import { usePopupContext } from '../../../hooks/usePopupContext';
 // eslint-disable-next-line import/no-cycle
-import { addTask } from '../../../utils/http';
+import { addTask, updateTask } from '../../../utils/http';
 import UploadFile from '../../UploadFile';
 import CitySelect from '../CitySelect';
 import PopupTemplate from './PopupTemplate';
@@ -21,43 +21,64 @@ const validationSchema = Yup.object().shape({
   description: Yup.string().required('內容為必填'),
 });
 
-type TaskAddPopProps = {
-  getList: () => void;
+// 截止日算到當天結束，選今天也不會已經過期
+const endOfDay = (date: Date) => {
+  const end = new Date(date);
+  end.setHours(23, 59, 59, 999);
+  return end;
 };
 
-const TaskAddPop = ({ getList }: TaskAddPopProps) => {
+type TaskAddPopProps = {
+  getList: () => void;
+  // 有帶 task 就是編輯：表單帶入原本的值，封面可以不換
+  task?: Task.TaskDetail;
+};
+
+const TaskAddPop = ({ getList, task }: TaskAddPopProps) => {
   const { showPopupName, setPopup } = usePopupContext();
   const { setLoading } = useLoadingContext();
 
   const {
     register,
     handleSubmit,
-    // reset,
     formState: { errors },
   } = useForm<Task.TaskCreate>({
     resolver: yupResolver(validationSchema),
+    defaultValues: task && {
+      title: task.title,
+      reward: task.reward,
+      description: task.description,
+    },
   });
   const [file, setUploadFile] = useState<File | null>(null);
-  const [endDate, setEndDate] = useState<Date>(new Date());
-  const [city, setCity] = useState<string>('Taipei');
-  const [unit, setUnit] = useState<string>('0');
+  const [endDate, setEndDate] = useState<Date>(
+    task ? new Date(task.expire) : endOfDay(new Date())
+  );
+  const [city, setCity] = useState<string>(task?.city ?? 'Taipei');
+  const [unit, setUnit] = useState<string>(String(task?.unit ?? 0));
   const onSubmit: SubmitHandler<Task.TaskCreate> = async (data) => {
     const { title, reward, description } = data;
     const formData = new FormData();
-    if (!file) {
+    if (file) {
+      formData.append('cover', file);
+    } else if (!task) {
       toast.error('請上傳封面照！');
       return;
     }
-    formData.append('cover', file);
     formData.append('title', title);
     formData.append('reward', reward.toString());
     formData.append('description', description);
-    formData.append('expire', endDate.toISOString());
+    // 編輯時沒改截止日就不送（已過期但排程還沒結案的任務，也能改其他欄位）
+    if (!task || endDate.getTime() !== new Date(task.expire).getTime()) {
+      formData.append('expire', endDate.toISOString());
+    }
     formData.append('city', city);
     formData.append('unit', unit.toString());
     setLoading(true);
     try {
-      const res = await addTask(formData);
+      const res = task
+        ? await updateTask(task._id, formData)
+        : await addTask(formData);
 
       if (res?.status === 'success') {
         getList();
@@ -80,8 +101,8 @@ const TaskAddPop = ({ getList }: TaskAddPopProps) => {
   };
   return (
     <>
-      {showPopupName === 'taskAdd' && (
-        <PopupTemplate titleName="新增任務">
+      {showPopupName === (task ? 'taskEdit' : 'taskAdd') && (
+        <PopupTemplate titleName={task ? '編輯任務' : '新增任務'}>
           <form action="" onSubmit={handleSubmit(onSubmit)}>
             <label htmlFor="title">標題</label>
             <input
@@ -135,7 +156,11 @@ const TaskAddPop = ({ getList }: TaskAddPopProps) => {
               </span>
               <DatePicker
                 selected={endDate}
-                onChange={(date: Date) => setEndDate(date)}
+                minDate={new Date()}
+                // 清空輸入框時 date 是 null：保留原本的截止日
+                onChange={(date: Date | null) =>
+                  date && setEndDate(endOfDay(date))
+                }
               />
             </div>
             <div className="mb-2">

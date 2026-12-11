@@ -65,12 +65,13 @@ export const deleteTask = (taskId: string) => {
   );
 };
 
-export const updateTask = async (param: Partial<TaskParam>) => {
+export const updateTask = async (taskId: string, param: FormData) => {
   const headers = getAuthorizationImgHeader();
-  return service.patch<
-    Partial<TaskParam>,
-    Task.TaskAPIResponse<Task.TaskDetail>
-  >(`${TASK_PATH}/`, param, { headers });
+  return service.patch<FormData, Api.ApiResponse>(
+    `${TASK_PATH}/${taskId}`,
+    param,
+    { headers }
+  );
 };
 
 export const applyTask = (taskId: string) => {
