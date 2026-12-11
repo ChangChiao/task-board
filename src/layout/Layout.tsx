@@ -24,7 +24,7 @@ import { getUser } from '@/utils/http/user';
 const PUBLIC_PATHS = ['/', '/setPassword', '/404'];
 
 const Layout = ({ children }: { children: React.ReactNode }) => {
-  const { showPopupName } = usePopupContext();
+  const { showPopupName, setPopup } = usePopupContext();
   const { isShowLoading } = useLoadingContext();
   const { isShowMenu, setShowMenu } = useMenuContext();
   const [, setRoom] = useRecoilState(roomState);
@@ -37,6 +37,11 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
       document.body.style.overflow = 'auto';
     }
   }, [isShowMenu]);
+  // 換頁就關掉彈窗：彈窗狀態是全域的，不關的話會帶到下一頁（例如確認視窗少了要操作的任務）
+  useEffect(() => {
+    setPopup('');
+  }, [router.pathname]);
+
   // 每次換頁都檢查：沒登入不能停在需要登入的頁面（含登出後按上一頁）。
   // 檢查過的頁面才 render，避免頁面先打 API、閃一下才被導走
   const isPublic = PUBLIC_PATHS.includes(router.pathname);

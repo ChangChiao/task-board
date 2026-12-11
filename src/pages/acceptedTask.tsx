@@ -1,9 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 
+import { toast } from 'react-toastify';
+
 import AcceptedTaskItem from '@/components/applyTask/AcceptedTaskItem';
 import ListItemSkeleton from '@/components/atoms/ListItemSkeleton';
+import ConfirmPop from '@/components/atoms/popup/ConfirmPop';
 import Tab from '@/components/atoms/Tab';
-import { getUserApplyTaskList } from '@/utils/http';
+import { usePopupContext } from '@/hooks/usePopupContext';
+import { cancelApplyTask, getUserApplyTaskList } from '@/utils/http';
 
 const tabList = [
   { name: '進行中', id: 0 },
@@ -15,6 +19,12 @@ const AcceptedTask = () => {
   const [taskList, setTaskList] = useState<Task.TaskWithContact[] | []>([]);
   const [tab, setTab] = useState<number>(0);
   const [pending, setPending] = useState<boolean>(false);
+  const [cancelId, setCancelId] = useState<string>('');
+  const { showPopupName, setPopup } = usePopupContext();
+  const askCancel = (taskId: string) => {
+    setCancelId(taskId);
+    setPopup('confirm');
+  };
   const getList = async () => {
     setPending(true);
     const res = await getUserApplyTaskList();
@@ -41,8 +51,19 @@ const AcceptedTask = () => {
         </div>
       )}
       {filterTaskList.map((item) => (
-        <AcceptedTaskItem key={item._id} {...item} />
+        <AcceptedTaskItem key={item._id} {...item} onCancel={askCancel} />
       ))}
+      {showPopupName === 'confirm' && (
+        <ConfirmPop
+          title="取消申請"
+          message="確定要取消申請這個任務嗎？"
+          onConfirm={async () => {
+            const result = await cancelApplyTask(cancelId);
+            toast(result.message);
+            getList();
+          }}
+        />
+      )}
     </div>
   );
 };

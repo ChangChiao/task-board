@@ -84,7 +84,12 @@ export const applyTask = (taskId: string) => {
 
 export const cancelApplyTask = (taskId: string) => {
   const headers = getAuthorizationHeader();
-  return service.delete(`${TASK_PATH}/${taskId}/applicant`, { headers });
+  return service.delete<{}, Api.ApiResponse>(
+    `${TASK_PATH}/${taskId}/applicant`,
+    {
+      headers,
+    }
+  );
 };
 
 export const pickStaff = ({ taskId, staff }: PickStaffParam) => {

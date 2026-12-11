@@ -1,37 +1,47 @@
-import { toast } from 'react-toastify';
+import { useState } from 'react';
 
 import { usePopupContext } from '../../../hooks/usePopupContext';
-import { deleteTask } from '../../../utils/http';
 import PopupTemplate from './PopupTemplate';
 
 type ConfirmProps = {
-  taskId: string;
-  getList: () => void;
+  title: string;
+  message: string;
+  // 成功才關窗；失敗時 axios 已提示錯誤，保留視窗讓使用者再試或取消
+  onConfirm: () => Promise<void>;
 };
-const ConfirmPop = ({ taskId, getList }: ConfirmProps) => {
+const ConfirmPop = ({ title, message, onConfirm }: ConfirmProps) => {
   const { showPopupName, setPopup } = usePopupContext();
+  const [pending, setPending] = useState<boolean>(false);
   const closePopup = () => {
     setPopup('');
   };
   const handleClick = async () => {
-    const result = await deleteTask(taskId);
-    if (result.status === 'success') {
-      toast('刪除成功');
+    if (pending) return;
+    setPending(true);
+    try {
+      await onConfirm();
       setPopup('');
-      getList();
+    } catch (error) {
+      // 錯誤訊息由 axios interceptor 顯示
+    } finally {
+      setPending(false);
     }
   };
   return (
     <>
       {showPopupName === 'confirm' && (
-        <PopupTemplate isSmall={true} titleName="刪除任務">
+        <PopupTemplate isSmall={true} titleName={title}>
           <div className="text-center">
-            <p className="py-4">您確定要刪除任務?</p>
+            <p className="py-4">{message}</p>
             <div className="flex">
               <button className="bg-gray-500 w-36 btn" onClick={closePopup}>
                 取消
               </button>
-              <button className="ml-2 w-36 btn" onClick={handleClick}>
+              <button
+                className="ml-2 w-36 btn disabled:opacity-50"
+                onClick={handleClick}
+                disabled={pending}
+              >
                 確定
               </button>
             </div>

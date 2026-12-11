@@ -9,6 +9,8 @@ import Reward from '../atoms/Reward';
 import Watermark from '../atoms/Watermark';
 
 const AcceptedTaskItem = ({
+  _id,
+  onCancel,
   title,
   description,
   cover = '/assets/images/image-equilibrium.jpg',
@@ -19,7 +21,7 @@ const AcceptedTaskItem = ({
   city,
   unit,
   expire,
-}: Task.TaskWithContact) => {
+}: Task.TaskWithContact & { onCancel: (taskId: string) => void }) => {
   const [user] = useRecoilState(userState);
   const isPick = !!staff?._id && staff._id === user._id;
   return (
@@ -43,6 +45,14 @@ const AcceptedTaskItem = ({
           {isPick && <div>聯絡方式：{author?.contact}</div>}
         </div>
       </div>
+      {status === 0 && (
+        <button
+          className="absolute z-30 w-24 text-sm right-10 top-4 btn bg-slate-600"
+          onClick={() => onCancel(_id)}
+        >
+          取消申請
+        </button>
+      )}
       <Watermark status={status} isPick={isPick} />
     </div>
   );
