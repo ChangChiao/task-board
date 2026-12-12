@@ -94,6 +94,9 @@ const UserInfoUpdate = () => {
       binaryData.push(file as Blob);
       const url = window.URL.createObjectURL(new Blob(binaryData));
       setAvatar(url);
+    } else {
+      // 圖片被清掉（例如選了不合格的檔案）：預覽回到目前的頭像
+      setAvatar(user.avatar ?? '');
     }
   }, [file]);
 
