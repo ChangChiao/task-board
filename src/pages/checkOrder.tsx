@@ -29,6 +29,16 @@ export const CheckOrder: NextPage = () => {
   useEffect(() => {
     queryUser();
   }, []);
+  // 靜態頁第一次 render 時 query 還是空的：等拿到 query 再決定顯示成功還是取消，不然取消的人會先閃一下「訂閱已完成」
+  if (!router.isReady) return null;
+  // 在 LINE Pay 按取消會導回這裡（後端 /linepay/cancel）
+  if (router.query.status === 'cancel') {
+    return (
+      <div className="flex items-center justify-center h-[calc(100vh-164px)] text-white">
+        <h2 className="text-xl">已取消付款，這次沒有扣款</h2>
+      </div>
+    );
+  }
   return (
     <div className="flex items-center justify-center h-[calc(100vh-164px)] text-white">
       <div>
