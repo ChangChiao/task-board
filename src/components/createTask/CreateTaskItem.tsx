@@ -81,7 +81,7 @@ const CreateTaskItem = ({
             )}
           </div>
         )}
-        {status === 1 && (
+        {status === 1 && staff && (
           <div className="flex items-center">
             <span>合作夥伴</span>
             <div className="flex items-center pl-2">
