@@ -7,7 +7,6 @@ import { useRecoilState } from 'recoil';
 
 import { userState } from '@/store/user';
 import { getUser } from '@/utils/http/user';
-// import Order from '../components/Order';
 
 export const CheckOrder: NextPage = () => {
   const router = useRouter();
