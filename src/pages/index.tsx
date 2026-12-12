@@ -5,6 +5,7 @@ import { GetServerSideProps } from 'next';
 import { useRouter } from 'next/router';
 import useSWRInfinite from 'swr/infinite';
 
+import Ad from '@/components/Ad';
 import AddButton from '@/components/atoms/button/AddButton';
 import TaskAddPop from '@/components/atoms/popup/TaskAddPop';
 import CardWall from '@/components/CardWall';
@@ -107,6 +108,7 @@ const Index = () => {
         setSortType={setSortType}
         queryCardList={queryCardList}
       />
+      <Ad />
       <CardWall
         data={data}
         hasMore={hasMore}
