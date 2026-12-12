@@ -71,6 +71,11 @@ const Card = ({
       ])}
       onChange={handleInView}
     >
+      {author?.isVip && (
+        <span className="absolute z-10 px-2 py-0.5 text-xs font-bold text-slate-900 bg-yellow-400 rounded top-3 left-3">
+          VIP
+        </span>
+      )}
       <div className="w-full">
         <img
           id={_id}
