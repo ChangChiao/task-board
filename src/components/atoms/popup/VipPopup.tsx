@@ -6,16 +6,13 @@ import PopupTemplate from './PopupTemplate';
 
 const VipPopup = () => {
   const { showPopupName, setPopup } = usePopupContext();
-  // const router = useRouter();
   const closePopup = () => {
     setPopup('');
   };
   const handleOrder = async () => {
     closePopup();
     const res = await createOrder();
-    console.log('res.data.url', res.data.url);
     window.location.replace(res.data.url);
-    // router.push(`/checkOrder`);
   };
   return (
     <>
@@ -23,7 +20,7 @@ const VipPopup = () => {
         <PopupTemplate titleName="成為VIP">
           <div className="bg-[url(~/public/assets/cover/vip.jpg)] bg-bottom"></div>
           <p className="text-xl font-bold">現在只要299元</p>
-          <p>即可成為vip，享有三個月的任務優先曝光!</p>
+          <p>即可成為vip，刊登的任務會優先曝光！</p>
           <img className="my-6" src="/assets/images/vip.jpg" alt="" />
           <div className="flex items-center py-2">
             <span className="pr-1 text-sm">支援付款方式:</span>

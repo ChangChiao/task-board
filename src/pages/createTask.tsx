@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { NextPage } from 'next';
+import { toast } from 'react-toastify';
 
 import ListItemSkeleton from '@/components/atoms/ListItemSkeleton';
 import ApplicantPop from '@/components/atoms/popup/ApplicantPop';
 import ConfirmPop from '@/components/atoms/popup/ConfirmPop';
+import TaskAddPop from '@/components/atoms/popup/TaskAddPop';
 import Tab from '@/components/atoms/Tab';
 import CreateTaskItem from '@/components/createTask/CreateTaskItem';
 import { usePopupContext } from '@/hooks/usePopupContext';
-import { getUserCreateTaskList } from '@/utils/http/task';
+import { deleteTask, getUserCreateTaskList } from '@/utils/http/task';
 
 const tabList = [
   { name: '進行中', id: 0 },
@@ -29,15 +31,15 @@ const CreateTask: NextPage = () => {
     if (res.status === 'success') {
       setTaskList(res.data as Task.TaskWithApplicant[]);
     }
-    console.log('res', res);
   }, []);
   useEffect(() => {
     getList();
   }, []);
 
-  const applicantList = useMemo(() => {
-    return taskList.find((item) => item._id === taskId)?.applicant;
+  const selectedTask = useMemo(() => {
+    return taskList.find((item) => item._id === taskId);
   }, [taskList, taskId]);
+  const applicantList = selectedTask?.applicant;
 
   const filterTaskList = useMemo(() => {
     return taskList.filter((item) => item.status === tab);
@@ -56,13 +58,29 @@ const CreateTask: NextPage = () => {
       {filterTaskList?.map((item) => (
         <CreateTaskItem setTaskId={setTaskId} key={item._id} {...item} />
       ))}
-      {/* <CreateTaskItem setTaskId={setTaskId} {...parma} /> */}
       {applicantList && (
         <ApplicantPop applicantList={applicantList} taskId={taskId} />
       )}
 
+      {showPopupName === 'taskEdit' && selectedTask && (
+        <TaskAddPop
+          key={selectedTask._id}
+          task={selectedTask}
+          getList={getList}
+        />
+      )}
       {showPopupName === 'confirm' && (
-        <ConfirmPop getList={getList} taskId={taskId} />
+        <ConfirmPop
+          title="刪除任務"
+          message="您確定要刪除任務?"
+          onConfirm={async () => {
+            const result = await deleteTask(taskId);
+            if (result.status === 'success') {
+              toast('刪除成功');
+              getList();
+            }
+          }}
+        />
       )}
     </div>
   );

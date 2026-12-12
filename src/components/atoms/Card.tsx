@@ -24,7 +24,6 @@ const Card = ({
   author,
   reward,
   status,
-  staff,
   city,
   expire,
   unit,
@@ -46,7 +45,6 @@ const Card = ({
       author,
       reward,
       status,
-      staff,
       expire,
       city,
       unit,
@@ -54,7 +52,6 @@ const Card = ({
   };
 
   const handleInView = (inView: boolean) => {
-    // console.log('Inview---:', inView);
     if (!inView) return;
     const ele = document.getElementById(_id) as HTMLImageElement;
     const { src } = ele.dataset;
@@ -62,10 +59,6 @@ const Card = ({
   };
 
   return (
-    // <div
-    //   onClick={handleClick}
-    //   className="relative p-4 mb-10 bg-blue-500 shadow-3xl w-80 rounded-xl"
-    // >
     <InView
       as="div"
       triggerOnce={true}
@@ -76,6 +69,11 @@ const Card = ({
       ])}
       onChange={handleInView}
     >
+      {author?.isVip && (
+        <span className="absolute z-10 px-2 py-0.5 text-xs font-bold text-slate-900 bg-yellow-400 rounded top-3 left-3">
+          VIP
+        </span>
+      )}
       <div className="w-full">
         <img
           id={_id}
@@ -88,7 +86,6 @@ const Card = ({
         <h3 className="pt-4 overflow-hidden text-xl font-semibold text-white text-ellipsis">
           {title}
         </h3>
-        {/* <div className="leading-9 text-gray-400">{description}</div> */}
         <div className="flex justify-end h-12 text-sm font-bold text-secondary">
           <Reward reward={reward} unit={unit} />
         </div>
@@ -98,8 +95,6 @@ const Card = ({
             <span className="pl-2 font-bold text-gray-200">{author?.name}</span>
           </div>
           <span className="flex items-center text-white">
-            {/* <FaMapMarkerAlt />
-            {city} */}
             <City city={city} />
           </span>
         </div>
@@ -116,7 +111,6 @@ const Card = ({
         `}
       </style>
     </InView>
-    // </div>
   );
 };
 

@@ -20,6 +20,7 @@ export const deleteAllCookies = () => {
     const cookieItem = cookies[i] as string;
     const eqPos = cookieItem.indexOf('=');
     const name = eqPos > -1 ? cookieItem.substr(0, eqPos) : cookieItem;
-    document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT`;
+    // cookie 都設在 path=/，不指定 path 的話在 /xxx/ 頁面刪不掉
+    document.cookie = `${name.trim()}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/`;
   }
 };

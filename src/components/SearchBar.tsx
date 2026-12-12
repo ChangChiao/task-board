@@ -26,10 +26,6 @@ const SearchBar = ({
   setSortType,
   queryCardList,
 }: SearchBarProps) => {
-  // const [searchText, setSearchText] = useState<string>('');
-  // const [city, setCity] = useState<string>('');
-  // const [sortType, setSortType] = useState<string>('');
-
   const handleKeyword = useCallback(
     debounce((newValue) => queryCardList(newValue), 800),
     [queryCardList]

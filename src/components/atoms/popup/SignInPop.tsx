@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 
-// import { usePopupContext } from '../../hooks/usePopupContext';
 import SignIn from '../../SignIn';
 import SignUp from '../../SignUp';
 import Tab from '../Tab';
@@ -13,20 +12,26 @@ const tabList = [
 
 const SignInPop = () => {
   const [tab, setTab] = useState<number>(0);
+  const [forgot, setForgot] = useState<boolean>(false);
   const popTitle = useMemo(() => {
+    if (forgot) return '忘記密碼';
     return tabList.find((item) => item.id === tab)?.name as string;
-  }, [tab]);
-  // const { showPopupName } = usePopupContext();
+  }, [tab, forgot]);
+  const changeTab = (id: number) => {
+    setForgot(false);
+    setTab(id);
+  };
   return (
     <>
       <PopupTemplate titleName={popTitle}>
-        {tab === 0 && <SignIn />}
-        {tab === 1 && <SignUp />}
+        {forgot && <SignUp mode="forgot" />}
+        {!forgot && tab === 0 && <SignIn onForgot={() => setForgot(true)} />}
+        {!forgot && tab === 1 && <SignUp />}
         <div className="absolute left-0 right-0 bottom-5">
           <Tab
             style="justify-center"
-            tab={tab}
-            setTab={setTab}
+            tab={forgot ? -1 : tab}
+            setTab={changeTab}
             tabList={tabList}
           />
         </div>

@@ -1,4 +1,4 @@
-import { BiTrash } from 'react-icons/bi';
+import { BiEdit, BiTrash } from 'react-icons/bi';
 import { BsPeopleFill } from 'react-icons/bs';
 
 import { usePopupContext } from '@/hooks/usePopupContext';
@@ -32,6 +32,10 @@ const CreateTaskItem = ({
     setTaskId(_id);
     setPopup('confirm');
   };
+  const openEdit = () => {
+    setTaskId(_id);
+    setPopup('taskEdit');
+  };
   const handleApplicant = () => {
     setTaskId(_id);
     setPopup('applicant');
@@ -42,12 +46,14 @@ const CreateTaskItem = ({
         <div className="absolute top-0 z-10 w-full h-full bg-black/40"></div>
       )}
       {status === 0 && (
-        <button
-          className="absolute text-3xl top-5 right-10"
-          onClick={openDelete}
-        >
-          <BiTrash />
-        </button>
+        <div className="absolute flex gap-3 text-3xl top-5 right-10">
+          <button onClick={openEdit} aria-label="編輯任務">
+            <BiEdit />
+          </button>
+          <button onClick={openDelete} aria-label="刪除任務">
+            <BiTrash />
+          </button>
+        </div>
       )}
       <span className="absolute flex items-center text-cyan-500 right-10 bottom-12">
         <City city={city} />
@@ -60,9 +66,7 @@ const CreateTaskItem = ({
       </div>
       <div className="w-3/4 pl-4 info">
         <h3 className="text-xl font-bold">{title}</h3>
-        {/* <div className="flex items-center text-secondary"> */}
         <Reward reward={reward} unit={unit} />
-        {/* </div> */}
         <p className="py-2">{description}</p>
         {status === 0 && (
           <div className="flex">
@@ -77,7 +81,7 @@ const CreateTaskItem = ({
             )}
           </div>
         )}
-        {status === 1 && (
+        {status === 1 && staff && (
           <div className="flex items-center">
             <span>合作夥伴</span>
             <div className="flex items-center pl-2">

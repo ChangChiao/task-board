@@ -45,7 +45,7 @@ export const useChat = () => {
       const { roomId, name, avatar } = res.data;
       handleRoom({ roomId, name, avatar });
     } catch (error) {
-      console.log('error', error);
+      console.error(error);
     } finally {
       setPending(false);
     }
