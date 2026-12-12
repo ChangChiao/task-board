@@ -37,10 +37,14 @@ const CardPopup = ({
   };
   const handleClick = async () => {
     if (!_id) return;
-    const res = await applyTask(_id);
-    if (res.status === 'success') {
-      toast(res.message);
-      closeTaskDetail();
+    try {
+      const res = await applyTask(_id);
+      if (res.status === 'success') {
+        toast(res.message);
+        closeTaskDetail();
+      }
+    } catch {
+      // 錯誤訊息（例如任務已過期）axios interceptor 已經用 toast 顯示了
     }
   };
 
