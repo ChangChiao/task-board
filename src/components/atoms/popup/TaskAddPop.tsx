@@ -16,9 +16,14 @@ import CitySelect from '../CitySelect';
 import PopupTemplate from './PopupTemplate';
 
 const validationSchema = Yup.object().shape({
-  title: Yup.string().required('標題為必填'),
-  reward: Yup.number().min(170).required('酬勞為必填'),
-  description: Yup.string().required('內容為必填'),
+  title: Yup.string().max(100, '標題最多 100 字').required('標題為必填'),
+  reward: Yup.number()
+    .min(170)
+    .max(99999999, '酬勞最多 99,999,999')
+    .required('酬勞為必填'),
+  description: Yup.string()
+    .max(2000, '內容最多 2000 字')
+    .required('內容為必填'),
 });
 
 // 截止日算到當天結束，選今天也不會已經過期
@@ -109,6 +114,7 @@ const TaskAddPop = ({ getList, task }: TaskAddPopProps) => {
               id="title"
               className="field"
               placeholder="標題"
+              maxLength={100}
               {...register('title')}
             />
             {errors.title?.message && (
@@ -143,6 +149,7 @@ const TaskAddPop = ({ getList, task }: TaskAddPopProps) => {
               id="description"
               placeholder="描述"
               className="w-full p-1"
+              maxLength={2000}
               {...register('description')}
             />
             {errors.description?.message && (
