@@ -10,7 +10,8 @@ declare namespace Task {
     unit: number;
     status: number;
     expire: string;
-    staff: User.UserInfo;
+    // 公開任務列表不會帶（只有我發的／我接的任務才有）
+    staff?: User.UserInfo;
     contactInfo?: string;
   }
 

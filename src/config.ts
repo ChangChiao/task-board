@@ -1,11 +1,18 @@
-export const PRD_URL = 'https://task-board-backend.vercel.app';
+// 正式環境的後端網址（Render，#30）：在前端的 Vercel 專案設 NEXT_PUBLIC_BACKEND_URL。
+// 不寫死預設值：猜錯網址會把使用者的 token 送到別人的伺服器；沒設就讓 build 失敗
+const ENV_BACKEND_URL = (process.env.NEXT_PUBLIC_BACKEND_URL || '').replace(
+  /\/+$/,
+  ''
+);
+if (process.env.NODE_ENV === 'production' && !ENV_BACKEND_URL) {
+  throw new Error('請設定 NEXT_PUBLIC_BACKEND_URL（後端的 Render 網址）');
+}
+export const PRD_URL = ENV_BACKEND_URL;
 export const DEV_URL = 'http://localhost:3008';
 export const BACKEND_URL =
   process.env.NODE_ENV === 'development' ? `${DEV_URL}` : `${PRD_URL}`;
 export const BASE_URL =
   process.env.NODE_ENV === 'development' ? `${DEV_URL}/v1` : `${PRD_URL}/v1`;
-export const PAY_URL = 'https://ccore.spgateway.com/MPG/mpg_gateway';
-// export const BASE_URL = "http://localhost:3008/v1";
 export const MENU = [
   { id: 'create', text: '我發的任務', link: '/createTask' },
   { id: 'accept', text: '我接的任務', link: '/acceptedTask' },

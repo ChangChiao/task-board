@@ -6,7 +6,7 @@ import { roomState } from '@/store/room';
 
 export const ChatRoomPage: NextPage = () => {
   const [room] = useRecoilState(roomState);
-  return <ChatRoom {...room?.[0]} />;
+  return <ChatRoom {...room?.[0]} isPage />;
 };
 
 export default ChatRoomPage;
