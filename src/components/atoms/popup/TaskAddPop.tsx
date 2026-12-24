@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { yupResolver } from '@hookform/resolvers/yup';
 import DatePicker from 'react-datepicker';
-import { SubmitHandler, useForm } from 'react-hook-form';
+import { Resolver, SubmitHandler, useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import * as Yup from 'yup';
 
@@ -48,7 +48,10 @@ const TaskAddPop = ({ getList, task }: TaskAddPopProps) => {
     handleSubmit,
     formState: { errors },
   } = useForm<Task.TaskCreate>({
-    resolver: yupResolver(validationSchema),
+    // schema 只驗證部分欄位，其他欄位原樣保留
+    resolver: yupResolver(
+      validationSchema
+    ) as unknown as Resolver<Task.TaskCreate>,
     defaultValues: task && {
       title: task.title,
       reward: task.reward,

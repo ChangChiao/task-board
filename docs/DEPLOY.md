@@ -11,7 +11,7 @@
 
 0. **合併前先檢查 Vercel 上的後端專案**有設 `FRONTEND_URL_PRD`、`CALLBACK_URL_PRD`（新版在正式環境沒有這兩個就不會啟動，合併後 Vercel 自動部署的後端會每個請求都 500，整站在換到 Render 前都不能用）
 1. **合併後端 PR**（`fix/auth-tokens` → `main`）：`render.yaml` 在這個 PR 裡，要先進 `main` Render 才讀得到。Vercel 上的後端會照常自動部署，先繼續服務
-2. Render 後台 → **New → Blueprint** → 選 `task-board-backend` repo 的 `main`，會讀 `render.yaml` 建立服務（新加坡、免費方案、Node 20、`NODE_ENV=production`、`TRUST_PROXY=1`）
+2. Render 後台 → **New → Blueprint** → 選 `task-board-backend` repo 的 `main`，會讀 `render.yaml` 建立服務（新加坡、免費方案、Node 22、`NODE_ENV=production`、`TRUST_PROXY=1`）
 3. 建立時填 `sync: false` 的變數（下面第 1、2 節），`MONGODB_URL` 用原本的資料庫；用不到的（例如還沒申請的 LINE Pay）可以留空
    - **`FRONTEND_URL_PRD`、`CALLBACK_URL_PRD` 一定要填**，沒填伺服器不會啟動
    - `CALLBACK_URL_PRD` 是 Render 給這個服務的網址，例如 `https://task-board-backend.onrender.com`（結尾不加 `/`）。建立前不確定的話先照服務名稱填，建好後到服務頁面看實際網址，不一樣就改掉再 Manual Deploy

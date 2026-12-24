@@ -77,7 +77,7 @@ const Index = () => {
   };
 
   const queryCardList = useCallback(
-    async (keyword?) => {
+    async (keyword?: string) => {
       const sortBy = sortType.split('_')[0]!;
       const sortOrder = sortType.split('_')[1]!;
       const param = {

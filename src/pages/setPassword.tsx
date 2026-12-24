@@ -29,7 +29,7 @@ const validationSchema = Yup.object().shape({
     .matches(/\d/, '密碼需包含數字'),
   confirmPassword: Yup.string()
     .required('確認密碼為必填')
-    .oneOf([Yup.ref('password'), null], '密碼不一致'),
+    .oneOf([Yup.ref('password')], '密碼不一致'),
 });
 
 // 兩種信件連結共用這頁，設定好密碼後直接登入：

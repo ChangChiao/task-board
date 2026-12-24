@@ -34,7 +34,7 @@ const Header = () => {
           className="cursor-pointer"
           width={64}
           height={64}
-          src={`/assets/logo/logo_task.png`}
+          src={`/assets/logo/logo_task.PNG`}
           alt=""
         />
       </Link>
