@@ -18,12 +18,10 @@ const ChatRoomList = () => {
       const res = await getChatRecord();
       const { status, data } = res;
       if (status === 'success') {
-        console.log('res', res);
         updateRoomList(data);
-        console.log('chatRecord', data);
       }
     } catch (error) {
-      console.log('error', error);
+      console.error(error);
     } finally {
       setPending(false);
     }

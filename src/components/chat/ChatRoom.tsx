@@ -12,27 +12,37 @@ import { BACKEND_URL } from '@/config';
 import { roomState } from '@/store/room';
 import { userState } from '@/store/user';
 import { getCookie } from '@/utils/cookie';
+import {
+  handleAuthExpired,
+  TOKEN_INVALID_MESSAGE,
+} from '@/utils/http/axiosConfig';
 
 import Avatar from '../atoms/Avatar';
 import ChatLoading from './ChatLoading';
 import ChatRoomInputBox from './ChatRoomInputBox';
 import ChatRoomMessage from './ChatRoomMessage';
 
-let socket: Socket | null = null;
+// 和後端 socket.service 的訊息一致
+const NOT_MEMBER_MESSAGE = '無法進入這個聊天室';
+const CHAT_UNAVAILABLE_MESSAGE = '聊天室暫時無法連線，請稍後再試';
 
-const ChatRoom = ({ roomId, name, avatar, isOpen }: Chat.RoomState) => {
+type ChatRoomProps = Chat.RoomState & {
+  // 手機版整頁的聊天室（Layout 的 ChatContainer 也會掛一個，只讓這個負責換頁）
+  isPage?: boolean;
+};
+
+const ChatRoom = ({ roomId, name, avatar, isOpen, isPage }: ChatRoomProps) => {
   const router = useRouter();
+  // 每個聊天視窗各自一條連線（原本共用一個變數，關掉一個視窗會斷到別的視窗）
+  const socketRef = useRef<Socket | null>(null);
   const [room, setRoom] = useRecoilState(roomState);
   let timer: ReturnType<typeof setTimeout>;
   const msgEl = useRef<HTMLDivElement>(null);
-  // const socket = useRef<Socket>();
   const [user] = useRecoilState(userState);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [typingFlag, setTypingFlag] = useState<boolean>(false);
-  // const [flagHistory, setFlagHistory] = useState<boolean>(false);
   const [messageList, setMessageList] = useState<Chat.Msg[]>([]);
   const messageRef = useRef(messageList);
-  // const latestFlagHistory = useRef(flagHistory);
   const [newMsgFlag, setNewMsgFlag] = useState<boolean>(false);
   const fetchAllFlag = useRef<boolean>(false);
   const scrollRecord = useRef<number>(0);
@@ -43,21 +53,17 @@ const ChatRoom = ({ roomId, name, avatar, isOpen }: Chat.RoomState) => {
     latestUser.current = user;
   }, [user]);
 
-  useEffect(() => {
-    console.warn('messageList', messageList);
-  }, [messageList]);
-
   const getHistory = () => {
     if (fetchAllFlag.current) return;
     const info = {
       lastTime: messageRef.current?.[0]?.createdAt,
     };
     setIsLoading(true);
-    socket!.emit('history', info);
+    socketRef.current?.emit('history', info);
   };
 
   const endTyping = () => {
-    socket!.emit('typing', false);
+    socketRef.current?.emit('typing', false);
   };
 
   const userTyping = (key: string) => {
@@ -65,7 +71,7 @@ const ChatRoom = ({ roomId, name, avatar, isOpen }: Chat.RoomState) => {
       endTyping();
       return;
     }
-    socket!.emit('typing', true);
+    socketRef.current?.emit('typing', true);
     clearTimeout(timer);
     timer = setTimeout(() => {
       endTyping();
@@ -77,7 +83,7 @@ const ChatRoom = ({ roomId, name, avatar, isOpen }: Chat.RoomState) => {
       message: msg,
       sender: user._id,
     };
-    socket!.emit('chatMessage', sendMsg);
+    socketRef.current?.emit('chatMessage', sendMsg);
   };
 
   const scrollBottom = async () => {
@@ -106,12 +112,12 @@ const ChatRoom = ({ roomId, name, avatar, isOpen }: Chat.RoomState) => {
   };
 
   const detectTop = () => {
-    msgEl.current!.addEventListener(
+    if (!msgEl.current) return;
+    msgEl.current.addEventListener(
       'scroll',
       () => {
         if (msgEl.current?.scrollTop === 0) {
           scrollRecord.current = msgEl.current!.scrollHeight;
-          console.log('getHistory');
           getHistory();
         }
       },
@@ -130,34 +136,26 @@ const ChatRoom = ({ roomId, name, avatar, isOpen }: Chat.RoomState) => {
   };
 
   useEffect(() => {
-    console.warn('useEffect========');
-
     const token = getCookie('token');
     if (!token) {
       toast.error('請先登入喔！');
       router.push('/');
     }
     // socket初始化
-    socket = io(`${BACKEND_URL}/chat`, {
+    // token 只放 auth，不放 query（網址會進 log）
+    const socket = io(`${BACKEND_URL}/chat`, {
       query: {
-        token,
         room: roomId,
       },
       auth: {
         token,
       },
     });
-    console.warn('socket', socket);
-
-    // 建立連線
-    socket!.on('connect', () => {
-      console.warn(' 建立連線');
-      // getHistory();
-    });
+    socketRef.current = socket;
+    let retryTimer: ReturnType<typeof setTimeout>;
 
     // 接收到別人傳的訊息
-    socket!.on('chatMessage', (msg) => {
-      console.warn('接收到別人傳的訊息', msg);
+    socket.on('chatMessage', (msg) => {
       messageRef.current = [...messageRef.current, msg];
       setMessageList(messageRef.current);
 
@@ -175,9 +173,8 @@ const ChatRoom = ({ roomId, name, avatar, isOpen }: Chat.RoomState) => {
     });
 
     // 接收歷史訊息
-    socket!.on('history', (msgList) => {
+    socket.on('history', (msgList) => {
       setIsLoading(false);
-      console.warn('接收到歷史訊息', msgList);
       messageRef.current = [...msgList, ...messageRef.current];
       setMessageList(messageRef.current);
       if (msgList.length < 30) {
@@ -186,20 +183,42 @@ const ChatRoom = ({ roomId, name, avatar, isOpen }: Chat.RoomState) => {
       if (!latestFlagHistory.current) {
         scrollBottom();
         latestFlagHistory.current = true;
-        console.log('toptoptoptop');
       } else {
-        console.log('scrollToCorrect');
-
         scrollToCorrect();
       }
       // 滾輪調整
     });
-    socket!.on('typing', (boolean) => {
+    socket.on('typing', (boolean) => {
       setTypingFlag(boolean);
     });
 
     // 接收錯誤
-    socket!.on('error', (error) => {
+    // 握手被拒（後端 auth middleware 回「請重新登入」）= token 過期
+    // 不是這個聊天室的成員（後端拒絕連線，不會自動重連）：顯示原因並關掉這個聊天視窗。
+    // 其他 connect_error 多半是網路問題，socket.io 會自己重連，不處理
+    socket.on('connect_error', (error) => {
+      if (error.message === TOKEN_INVALID_MESSAGE) handleAuthExpired(token);
+      // 後端查詢失敗：保留視窗，過幾秒自己重連（中介層拒絕後 socket.io 不會自動重連）
+      if (error.message === CHAT_UNAVAILABLE_MESSAGE) {
+        toast.error(error.message, { toastId: CHAT_UNAVAILABLE_MESSAGE });
+        retryTimer = setTimeout(() => socket.connect(), 5000);
+      }
+      if (error.message === NOT_MEMBER_MESSAGE) {
+        toast.error(error.message, { toastId: NOT_MEMBER_MESSAGE });
+        setRoom((rooms: Chat.RoomState[]) =>
+          rooms.filter((item) => item.roomId !== roomId)
+        );
+        if (isPage) router.back();
+      }
+    });
+
+    // 送訊息、讀歷史訊息失敗：只提示，不離開
+    socket.on('chatError', (message) => {
+      setIsLoading(false); // 讀歷史訊息失敗時收掉「載入中」，往上捲可以再試
+      toast.error(message, { toastId: 'chatError' });
+    });
+
+    socket.on('error', (error) => {
       toast.error(error);
       router.push('/');
     });
@@ -207,9 +226,10 @@ const ChatRoom = ({ roomId, name, avatar, isOpen }: Chat.RoomState) => {
     detectTop();
 
     return () => {
-      socket!.emit('leaveRoom', roomId);
-      socket!.off();
-      socket!.disconnect();
+      clearTimeout(retryTimer);
+      socket.emit('leaveRoom', roomId);
+      socket.off();
+      socket.disconnect();
       clearTimeout(timer);
     };
   }, []);
