@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 
 import { yupResolver } from '@hookform/resolvers/yup';
 import { setCookie } from 'cookies-next';
-import { SubmitHandler, useForm } from 'react-hook-form';
+import { Resolver, SubmitHandler, useForm } from 'react-hook-form';
 import { FcGoogle } from 'react-icons/fc';
 import { GrFacebook } from 'react-icons/gr';
 import { toast } from 'react-toastify';
@@ -41,7 +41,8 @@ const SignIn = ({ onForgot }: { onForgot: () => void }) => {
     reset,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
-    resolver: yupResolver(validationSchema),
+    // schema 只驗證部分欄位，其他欄位原樣保留
+    resolver: yupResolver(validationSchema) as unknown as Resolver<FormValues>,
   });
   const onSubmit: SubmitHandler<FormValues> = async (data) => {
     if (data.remember) {

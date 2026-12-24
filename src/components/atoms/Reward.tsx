@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { MdAttachMoney } from 'react-icons/md';
 
 const Reward = ({ reward, unit }: { reward: number; unit: number }) => {

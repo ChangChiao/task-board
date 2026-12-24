@@ -24,7 +24,7 @@
 
 ## 專案說明
 
-`Node版本: v14.18.1`
+`Node版本: v22`
 
 - 安裝： `npm install`
 - 執行： `npm run dev`
